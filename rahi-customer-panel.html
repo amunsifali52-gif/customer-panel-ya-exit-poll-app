@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAHI Customer Panel - Food Delivery</title>
+    
+    <!-- Firebase v9 Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E55A2B;
+            --secondary: #2EC4B6;
+            --accent: #FFD93D;
+            --dark: #1A1A2E;
+            --darker: #16213E;
+            --light: #F8F9FA;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --success: #28A745;
+            --warning: #FFC107;
+            --danger: #DC3545;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--darker) 50%, #0F0F23 100%);
+            min-height: 100vh;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(46, 196, 182, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(255, 217, 61, 0.1) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+        
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(-10%, -10%) rotate(0deg); }
+            50% { transform: translate(10%, 10%) rotate(5deg); }
+        }
+        
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 107, 53, 0.4);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+        
+        /* Header */
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .connection-status.online {
+            color: var(--success);
+        }
+        
+        .connection-status.offline {
+            color: var(--danger);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+        
+        .online .status-dot { background: var(--success); }
+        .offline .status-dot { background: var(--danger); }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .card-title i {
+            color: var(--primary);
+        }
+        
+        /* Menu Items */
+        .menu-grid {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .menu-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .menu-item:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+        }
+        
+        .menu-item-info {
+            flex: 1;
+        }
+        
+        .menu-item-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .menu-item-price {
+            color: var(--secondary);
+            font-weight: 500;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 0.4rem;
+        }
+        
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+        
+        .qty-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .qty-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .qty-value {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--light);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+        
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        
+        .form-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1.1rem;
+            margin-top: 14px;
+        }
+        
+        .form-group:focus-within .form-icon {
+            color: var(--primary);
+        }
+        
+        /* Photo Upload */
+        .upload-area {
+            border: 2px dashed var(--glass-border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+        
+        .upload-area.has-image {
+            border-style: solid;
+            border-color: var(--success);
+            padding: 0;
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .upload-text {
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .upload-hint {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.5rem;
+        }
+        
+        .upload-preview {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+        
+        .upload-remove {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 36px;
+            height: 36px;
+            background: var(--danger);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .upload-remove:hover {
+            transform: scale(1.1);
+        }
+        
+        #photoInput {
+            display: none;
+        }
+        
+        /* Payment Methods */
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        @media (min-width: 640px) {
+            .payment-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        .payment-option {
+            position: relative;
+        }
+        
+        .payment-option input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .payment-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1.25rem 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid var(--glass-border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .payment-option input:checked + .payment-label {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.15);
+        }
+        
+        .payment-icon {
+            font-size: 1.75rem;
+        }
+        
+        .payment-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        /* Bill Summary */
+        .bill-summary {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.15) 0%, rgba(46, 196, 182, 0.1) 100%);
+            border-radius: 16px;
+            padding: 1.25rem;
+        }
+        
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        
+        .bill-row:last-child {
+            border-bottom: none;
+        }
+        
+        .bill-row.total {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            padding-top: 1rem;
+            margin-top: 0.5rem;
+            border-top: 2px solid var(--primary);
+        }
+        
+        .free-delivery {
+            color: var(--success);
+            font-size: 0.85rem;
+        }
+        
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .submit-btn.loading {
+            pointer-events: none;
+        }
+        
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Order Tracking */
+        .tracking-container {
+            display: none;
+        }
+        
+        .tracking-container.active {
+            display: block;
+        }
+        
+        .tracking-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 2rem 0;
+        }
+        
+        .tracking-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+        
+        .tracking-progress {
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+        
+        .tracking-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .step-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.4s ease;
+        }
+        
+        .tracking-step.active .step-icon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-color: var(--primary);
+            animation: stepPulse 1s ease-in-out infinite;
+        }
+        
+        .tracking-step.completed .step-icon {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        @keyframes stepPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(255, 107, 53, 0); }
+        }
+        
+        .step-label {
+            font-size: 0.75rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 80px;
+        }
+        
+        .tracking-step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .tracking-step.completed .step-label {
+            color: var(--success);
+        }
+        
+        .order-details {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+        }
+        
+        .order-id {
+            font-family: monospace;
+            background: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .toast {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            max-width: 400px;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 4.7s;
+            box-shadow: var(--glass-shadow);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        .toast-success { border-left: 4px solid var(--success); }
+        .toast-error { border-left: 4px solid var(--danger); }
+        .toast-warning { border-left: 4px solid var(--warning); }
+        .toast-info { border-left: 4px solid var(--secondary); }
+        
+        .toast-icon {
+            font-size: 1.25rem;
+        }
+        .toast-success .toast-icon { color: var(--success); }
+        .toast-error .toast-icon { color: var(--danger); }
+        .toast-warning .toast-icon { color: var(--warning); }
+        .toast-info .toast-icon { color: var(--secondary); }
+        
+        .toast-content {
+            flex: 1;
+        }
+        
+        .toast-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .toast-message {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 0.2rem;
+        }
+        
+        /* Two Column Layout */
+        .main-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        @media (min-width: 992px) {
+            .main-grid {
+                grid-template-columns: 1fr 400px;
+            }
+        }
+        
+        /* Empty State */
+        .empty-cart {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .empty-cart i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        /* New Order Button */
+        .new-order-btn {
+            width: 100%;
+            padding: 1rem;
+            background: transparent;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+        
+        .new-order-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 640px) {
+            .header-content {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+            
+            .logo-text {
+                font-size: 1.2rem;
+            }
+            
+            .menu-item {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .tracking-steps::before {
+                left: 20px;
+                right: 20px;
+            }
+            
+            .step-label {
+                font-size: 0.65rem;
+                max-width: 60px;
+            }
+            
+            .toast-container {
+                left: 10px;
+                right: 10px;
+            }
+            
+            .toast {
+                min-width: auto;
+                max-width: none;
+            }
+        }
+        
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="bg-animation"></div>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-motorcycle"></i>
+                </div>
+                <span class="logo-text">RAHI</span>
+            </div>
+            <div class="header-actions">
+                <div class="connection-status online" id="connectionStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Online</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Order Form -->
+        <div id="orderForm" class="fade-in">
+            <div class="main-grid">
+                <!-- Left Column -->
+                <div>
+                    <!-- Menu Section -->
+                    <div class="glass-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-utensils"></i>
+                            Menu
+                        </h2>
+                        <div class="menu-grid">
+                            <div class="menu-item" data-item="biryani" data-price="550">
+                                <div class="menu-item-info">
+                                    <div class="menu-item-name">🍗 Chicken Biryani</div>
+                                    <div class="menu-item-price">PKR 550</div>
+                                </div>
+                                <div class="quantity-control">
+                                    <button class="qty-btn" onclick="updateQuantity('biryani', -1)">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="qty-value" id="qty-biryani">0</span>
+                                    <button class="qty-btn" onclick="updateQuantity('biryani', 1)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="menu-item" data-item="karahi" data-price="1200">
+                                <div class="menu-item-info">
+                                    <div class="menu-item-name">🥘 Mutton Karahi</div>
+                                    <div class="menu-item-price">PKR 1,200</div>
+                                </div>
+                                <div class="quantity-control">
+                                    <button class="qty-btn" onclick="updateQuantity('karahi', -1)">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="qty-value" id="qty-karahi">0</span>
+                                    <button class="qty-btn" onclick="updateQuantity('karahi', 1)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="menu-item" data-item="coke" data-price="150">
+                                <div class="menu-item-info">
+                                    <div class="menu-item-name">🥤 Coke 1.5L</div>
+                                    <div class="menu-item-price">PKR 150</div>
+                                </div>
+                                <div class="quantity-control">
+                                    <button class="qty-btn" onclick="updateQuantity('coke', -1)">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <span class="qty-value" id="qty-coke">0</span>
+                                    <button class="qty-btn" onclick="updateQuantity('coke', 1)">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Details -->
+                    <div class="glass-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-user"></i>
+                            Customer Details
+                        </h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <i class="fas fa-user form-icon"></i>
+                                <input type="text" class="form-input" id="customerName" placeholder="Enter your full name">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Phone Number (03XX format)</label>
+                                <i class="fas fa-phone form-icon"></i>
+                                <input type="tel" class="form-input" id="customerPhone" placeholder="03XX-XXXXXXX" maxlength="11">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Delivery Address</label>
+                                <i class="fas fa-map-marker-alt form-icon" style="top: 28px;"></i>
+                                <textarea class="form-input" id="customerAddress" rows="3" placeholder="Enter your complete address" style="padding-top: 1rem; resize: none;"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Landmark Photo (Optional)</label>
+                                <div class="upload-area" id="uploadArea" onclick="document.getElementById('photoInput').click()">
+                                    <div class="upload-content">
+                                        <div class="upload-icon">
+                                            <i class="fas fa-camera"></i>
+                                        </div>
+                                        <div class="upload-text">Tap to upload landmark photo</div>
+                                        <div class="upload-hint">Helps rider find your location</div>
+                                    </div>
+                                </div>
+                                <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="glass-card">
+                        <h2 class="card-title">
+                            <i class="fas fa-credit-card"></i>
+                            Payment Method
+                        </h2>
+                        <div class="payment-grid">
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="pay-cod" value="COD" checked>
+                                <label class="payment-label" for="pay-cod">
+                                    <span class="payment-icon">💵</span>
+                                    <span class="payment-name">Cash on Delivery</span>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="pay-jazzcash" value="JazzCash">
+                                <label class="payment-label" for="pay-jazzcash">
+                                    <span class="payment-icon" style="color: #9C27B0;">📱</span>
+                                    <span class="payment-name">JazzCash</span>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="pay-easypaisa" value="Easypaisa">
+                                <label class="payment-label" for="pay-easypaisa">
+                                    <span class="payment-icon" style="color: #4CAF50;">💚</span>
+                                    <span class="payment-name">Easypaisa</span>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" name="payment" id="pay-card" value="Card">
+                                <label class="payment-label" for="pay-card">
+                                    <span class="payment-icon" style="color: #2196F3;">💳</span>
+                                    <span class="payment-name">Card Payment</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Bill Summary -->
+                <div>
+                    <div class="glass-card" style="position: sticky; top: 90px;">
+                        <h2 class="card-title">
+                            <i class="fas fa-receipt"></i>
+                            Bill Summary
+                        </h2>
+                        <div class="bill-summary">
+                            <div id="billItems">
+                                <div class="empty-cart">
+                                    <i class="fas fa-shopping-basket"></i>
+                                    <p>Your cart is empty</p>
+                                </div>
+                            </div>
+                            <div id="billCalculations" style="display: none;">
+                                <div class="bill-row">
+                                    <span>Subtotal</span>
+                                    <span id="subtotal">PKR 0</span>
+                                </div>
+                                <div class="bill-row">
+                                    <span>Delivery Fee</span>
+                                    <span id="deliveryFee">PKR 200</span>
+                                </div>
+                                <div class="bill-row total">
+                                    <span>Total</span>
+                                    <span id="totalAmount">PKR 0</span>
+                                </div>
+                                <div class="free-delivery" id="freeDeliveryMsg" style="display: none;">
+                                    <i class="fas fa-check-circle"></i> Free delivery applied!
+                                </div>
+                            </div>
+                        </div>
+                        <button class="submit-btn" id="placeOrderBtn" onclick="placeOrder()" disabled>
+                            <span>Place Order</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Tracking -->
+        <div id="orderTracking" class="tracking-container">
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <i class="fas fa-map-marked-alt"></i>
+                    Order Tracking
+                </h2>
+                
+                <div class="order-details">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <div style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Order ID</div>
+                            <div class="order-id" id="trackingOrderId">#RAHI-0000</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Estimated Delivery</div>
+                            <div style="font-weight: 600; color: var(--accent);">30-45 minutes</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tracking-steps">
+                    <div class="tracking-progress" id="trackingProgress" style="width: 0%;"></div>
+                    
+                    <div class="tracking-step active" id="step1">
+                        <div class="step-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                        </div>
+                        <span class="step-label">Order Placed</span>
+                    </div>
+                    
+                    <div class="tracking-step" id="step2">
+                        <div class="step-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <span class="step-label">Preparing</span>
+                    </div>
+                    
+                    <div class="tracking-step" id="step3">
+                        <div class="step-icon">
+                            <i class="fas fa-motorcycle"></i>
+                        </div>
+                        <span class="step-label">On the Way</span>
+                    </div>
+                    
+                    <div class="tracking-step" id="step4">
+                        <div class="step-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <span class="step-label">Delivered</span>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 1.5rem; background: rgba(0,0,0,0.2); border-radius: 12px;">
+                    <div id="trackingStatus" style="font-size: 1.1rem; font-weight: 600; color: var(--primary);">
+                        <i class="fas fa-spinner fa-spin"></i> Processing your order...
+                    </div>
+                    <div id="trackingMessage" style="color: rgba(255,255,255,0.7); margin-top: 0.5rem;">
+                        We've received your order and are confirming with the restaurant.
+                    </div>
+                </div>
+                
+                <button class="new-order-btn" onclick="resetOrder()">
+                    <i class="fas fa-plus"></i> Place New Order
+                </button>
+            </div>
+        </div>
+    </main>
+    
+    <script>
+        // ==================== FIREBASE CONFIGURATION ====================
+        // REPLACE WITH YOUR FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        
+        // Initialize Firebase
+        let app, database, storage;
+        let firebaseInitialized = false;
+        
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            storage = firebase.storage();
+            firebaseInitialized = true;
+            console.log('Firebase initialized successfully');
+        } catch (error) {
+            console.warn('Firebase not configured. Running in offline mode.');
+            showToast('Running in offline mode. Configure Firebase to enable online features.', 'warning');
+        }
+        
+        // ==================== STATE MANAGEMENT ====================
+        const menuItems = {
+            biryani: { name: 'Chicken Biryani', price: 550 },
+            karahi: { name: 'Mutton Karahi', price: 1200 },
+            coke: { name: 'Coke 1.5L', price: 150 }
+        };
+        
+        let cart = {
+            biryani: 0,
+            karahi: 0,
+            coke: 0
+        };
+        
+        let uploadedPhoto = null;
+        let currentOrderId = null;
+        
+        const DELIVERY_FEE = 200;
+        const FREE_DELIVERY_THRESHOLD = 2000;
+        
+        // ==================== PARTICLES ANIMATION ====================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+        
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'info', title = '') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-times-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            const titles = {
+                success: 'Success',
+                error: 'Error',
+                warning: 'Warning',
+                info: 'Info'
+            };
+            
+            toast.innerHTML = `
+                <i class="fas ${icons[type]} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${title || titles[type]}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+        
+        // ==================== QUANTITY MANAGEMENT ====================
+        function updateQuantity(item, change) {
+            const newQty = cart[item] + change;
+            if (newQty >= 0) {
+                cart[item] = newQty;
+                document.getElementById(`qty-${item}`).textContent = newQty;
+                updateBill();
+                saveToLocalStorage();
+            }
+        }
+        
+        // ==================== BILL CALCULATION ====================
+        function updateBill() {
+            const billItems = document.getElementById('billItems');
+            const billCalculations = document.getElementById('billCalculations');
+            const placeOrderBtn = document.getElementById('placeOrderBtn');
+            
+            let hasItems = false;
+            let subtotal = 0;
+            let html = '';
+            
+            for (const [item, qty] of Object.entries(cart)) {
+                if (qty > 0) {
+                    hasItems = true;
+                    const itemTotal = menuItems[item].price * qty;
+                    subtotal += itemTotal;
+                    html += `
+                        <div class="bill-row">
+                            <span>${menuItems[item].name} x ${qty}</span>
+                            <span>PKR ${itemTotal.toLocaleString()}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            if (hasItems) {
+                billItems.innerHTML = html;
+                billCalculations.style.display = 'block';
+                
+                const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+                const total = subtotal + deliveryFee;
+                
+                document.getElementById('subtotal').textContent = `PKR ${subtotal.toLocaleString()}`;
+                document.getElementById('deliveryFee').textContent = deliveryFee === 0 ? 'FREE' : `PKR ${deliveryFee}`;
+                document.getElementById('totalAmount').textContent = `PKR ${total.toLocaleString()}`;
+                document.getElementById('freeDeliveryMsg').style.display = deliveryFee === 0 ? 'block' : 'none';
+                
+                placeOrderBtn.disabled = false;
+            } else {
+                billItems.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>Your cart is empty</p>
+                    </div>
+                `;
+                billCalculations.style.display = 'none';
+                placeOrderBtn.disabled = true;
+            }
+        }
+        
+        // ==================== PHOTO UPLOAD ====================
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select an image file', 'error');
+                return;
+            }
+            
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Image size should be less than 5MB', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedPhoto = e.target.result;
+                const uploadArea = document.getElementById('uploadArea');
+                uploadArea.classList.add('has-image');
+                uploadArea.innerHTML = `
+                    <img src="${uploadedPhoto}" class="upload-preview" alt="Landmark preview">
+                    <button class="upload-remove" onclick="removePhoto(event)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                showToast('Photo uploaded successfully!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function removePhoto(event) {
+            event.stopPropagation();
+            uploadedPhoto = null;
+            document.getElementById('photoInput').value = '';
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.classList.remove('has-image');
+            uploadArea.innerHTML = `
+                <div class="upload-content">
+                    <div class="upload-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="upload-text">Tap to upload landmark photo</div>
+                    <div class="upload-hint">Helps rider find your location</div>
+                </div>
+            `;
+        }
+        
+        // ==================== PHONE VALIDATION ====================
+        document.getElementById('customerPhone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 11) value = value.slice(0, 11);
+            
+            if (value.length >= 4) {
+                value = value.slice(0, 4) + '-' + value.slice(4);
+            }
+            
+            e.target.value = value;
+        });
+        
+        // ==================== FORM VALIDATION ====================
+        function validateForm() {
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+            
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                document.getElementById('customerName').focus();
+                return false;
+            }
+            
+            if (!phone || !phone.match(/^03\d{2}-?\d{7}$/)) {
+                showToast('Please enter a valid phone number (03XX format)', 'error');
+                document.getElementById('customerPhone').focus();
+                return false;
+            }
+            
+            if (!address) {
+                showToast('Please enter your delivery address', 'error');
+                document.getElementById('customerAddress').focus();
+                return false;
+            }
+            
+            const hasItems = Object.values(cart).some(qty => qty > 0);
+            if (!hasItems) {
+                showToast('Please add items to your cart', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // ==================== PLACE ORDER ====================
+        async function placeOrder() {
+            if (!validateForm()) return;
+            
+            const btn = document.getElementById('placeOrderBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btn.innerHTML = '<div class="spinner"></div> Processing...';
+            
+            try {
+                // Calculate totals
+                let subtotal = 0;
+                const orderItems = [];
+                
+                for (const [item, qty] of Object.entries(cart)) {
+                    if (qty > 0) {
+                        subtotal += menuItems[item].price * qty;
+                        orderItems.push({
+                            name: menuItems[item].name,
+                            price: menuItems[item].price,
+                            quantity: qty
+                        });
+                    }
+                }
+                
+                const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_FEE;
+                const total = subtotal + deliveryFee;
+                
+                // Get payment method
+                const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+                
+                // Generate order ID
+                currentOrderId = 'RAHI-' + Date.now().toString().slice(-6);
+                
+                // Prepare order data
+                const orderData = {
+                    orderId: currentOrderId,
+                    customer: {
+                        name: document.getElementById('customerName').value.trim(),
+                        phone: document.getElementById('customerPhone').value.trim(),
+                        address: document.getElementById('customerAddress').value.trim()
+                    },
+                    items: orderItems,
+                    subtotal: subtotal,
+                    deliveryFee: deliveryFee,
+                    total: total,
+                    paymentMethod: paymentMethod,
+                    status: 'placed',
+                    statusStep: 1,
+                    createdAt: new Date().toISOString(),
+                    hasPhoto: !!uploadedPhoto
+                };
+                
+                // Upload photo if exists
+                let photoUrl = null;
+                if (uploadedPhoto && firebaseInitialized) {
+                    try {
+                        const photoRef = storage.ref(`rahi/orders/${currentOrderId}/landmark.jpg`);
+                        const snapshot = await photoRef.putString(uploadedPhoto, 'data_url');
+                        photoUrl = await snapshot.ref.getDownloadURL();
+                        orderData.photoUrl = photoUrl;
+                    } catch (error) {
+                        console.warn('Photo upload failed:', error);
+                    }
+                }
+                
+                // Save to Firebase
+                if (firebaseInitialized) {
+                    await database.ref(`rahi/orders/${currentOrderId}`).set(orderData);
+                }
+                
+                // Save to localStorage
+                saveOrderToLocalStorage(orderData);
+                
+                // Show success
+                showToast('Order placed successfully!', 'success', 'Order Confirmed');
+                
+                // Show tracking
+                showTracking(orderData);
+                
+            } catch (error) {
+                console.error('Order error:', error);
+                showToast('Failed to place order. Please try again.', 'error');
+                
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.innerHTML = '<span>Place Order</span><i class="fas fa-arrow-right"></i>';
+            }
+        }
+        
+        // ==================== ORDER TRACKING ====================
+        function showTracking(orderData) {
+            document.getElementById('orderForm').classList.add('hidden');
+            document.getElementById('orderTracking').classList.add('active');
+            
+            document.getElementById('trackingOrderId').textContent = '#' + orderData.orderId;
+            
+            // Start tracking simulation
+            simulateTracking();
+            
+            // Listen for real updates if Firebase is available
+            if (firebaseInitialized) {
+                database.ref(`rahi/orders/${orderData.orderId}`).on('value', (snapshot) => {
+                    const data = snapshot.val();
+                    if (data && data.statusStep) {
+                        updateTrackingUI(data.statusStep);
+                    }
+                });
+            }
+        }
+        
+        function updateTrackingUI(step) {
+            const steps = ['step1', 'step2', 'step3', 'step4'];
+            const progress = ((step - 1) / 3) * 100;
+            
+            document.getElementById('trackingProgress').style.width = progress + '%';
+            
+            steps.forEach((stepId, index) => {
+                const stepEl = document.getElementById(stepId);
+                stepEl.classList.remove('active', 'completed');
+                
+                if (index + 1 < step) {
+                    stepEl.classList.add('completed');
+                } else if (index + 1 === step) {
+                    stepEl.classList.add('active');
+                }
+            });
+            
+            const statusMessages = {
+                1: { text: 'Order Placed', msg: 'We\'ve received your order and are confirming with the restaurant.' },
+                2: { text: 'Preparing Food', msg: 'The restaurant is preparing your delicious meal.' },
+                3: { text: 'Rider on the Way', msg: 'Your food is on the way! Track your rider in real-time.' },
+                4: { text: 'Delivered', msg: 'Your order has been delivered. Enjoy your meal!' }
+            };
+            
+            const status = statusMessages[step];
+            if (status) {
+                document.getElementById('trackingStatus').innerHTML = `<i class="fas fa-check-circle"></i> ${status.text}`;
+                document.getElementById('trackingMessage').textContent = status.msg;
+            }
+        }
+        
+        function simulateTracking() {
+            // Simulate progress through steps
+            let currentStep = 1;
+            
+            const interval = setInterval(() => {
+                currentStep++;
+                if (currentStep <= 4) {
+                    updateTrackingUI(currentStep);
+                    
+                    // Update Firebase if available
+                    if (firebaseInitialized && currentOrderId) {
+                        database.ref(`rahi/orders/${currentOrderId}`).update({
+                            statusStep: currentStep,
+                            status: getStatusText(currentStep)
+                        });
+                    }
+                    
+                    // Update localStorage
+                    const orders = JSON.parse(localStorage.getItem('rahi_orders') || '[]');
+                    const orderIndex = orders.findIndex(o => o.orderId === currentOrderId);
+                    if (orderIndex !== -1) {
+                        orders[orderIndex].statusStep = currentStep;
+                        orders[orderIndex].status = getStatusText(currentStep);
+                        localStorage.setItem('rahi_orders', JSON.stringify(orders));
+                    }
+                } else {
+                    clearInterval(interval);
+                }
+            }, 10000); // Change step every 10 seconds for demo
+        }
+        
+        function getStatusText(step) {
+            const statuses = ['placed', 'preparing', 'ontheway', 'delivered'];
+            return statuses[step - 1] || 'placed';
+        }
+        
+        // ==================== RESET ORDER ====================
+        function resetOrder() {
+            // Reset cart
+            cart = { biryani: 0, karahi: 0, coke: 0 };
+            document.getElementById('qty-biryani').textContent = '0';
+            document.getElementById('qty-karahi').textContent = '0';
+            document.getElementById('qty-coke').textContent = '0';
+            
+            // Reset form
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerAddress').value = '';
+            
+            // Reset photo
+            removePhoto({ stopPropagation: () => {} });
+            
+            // Reset payment
+            document.getElementById('pay-cod').checked = true;
+            
+            // Reset UI
+            updateBill();
+            
+            // Switch views
+            document.getElementById('orderTracking').classList.remove('active');
+            document.getElementById('orderForm').classList.remove('hidden');
+            
+            // Reset button
+            const btn = document.getElementById('placeOrderBtn');
+            btn.disabled = true;
+            btn.classList.remove('loading');
+            btn.innerHTML = '<span>Place Order</span><i class="fas fa-arrow-right"></i>';
+            
+            currentOrderId = null;
+        }
+        
+        // ==================== LOCAL STORAGE ====================
+        function saveToLocalStorage() {
+            const formData = {
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value,
+                cart: cart
+            };
+            localStorage.setItem('rahi_cart', JSON.stringify(formData));
+        }
+        
+        function saveOrderToLocalStorage(orderData) {
+            const orders = JSON.parse(localStorage.getItem('rahi_orders') || '[]');
+            orders.push(orderData);
+            localStorage.setItem('rahi_orders', JSON.stringify(orders));
+        }
+        
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('rahi_cart');
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('customerName').value = data.name || '';
+                document.getElementById('customerPhone').value = data.phone || '';
+                document.getElementById('customerAddress').value = data.address || '';
+                
+                if (data.cart) {
+                    cart = data.cart;
+                    document.getElementById('qty-biryani').textContent = cart.biryani;
+                    document.getElementById('qty-karahi').textContent = cart.karahi;
+                    document.getElementById('qty-coke').textContent = cart.coke;
+                    updateBill();
+                }
+            }
+        }
+        
+        // ==================== OFFLINE SUPPORT ====================
+        function updateConnectionStatus() {
+            const statusEl = document.getElementById('connectionStatus');
+            const statusText = document.getElementById('statusText');
+            
+            if (navigator.onLine) {
+                statusEl.classList.remove('offline');
+                statusEl.classList.add('online');
+                statusText.textContent = 'Online';
+            } else {
+                statusEl.classList.remove('online');
+                statusEl.classList.add('offline');
+                statusText.textContent = 'Offline';
+                showToast('You are offline. Orders will be saved locally.', 'warning');
+            }
+        }
+        
+        window.addEventListener('online', () => {
+            updateConnectionStatus();
+            showToast('Back online! Syncing data...', 'success');
+            syncOfflineOrders();
+        });
+        
+        window.addEventListener('offline', updateConnectionStatus);
+        
+        async function syncOfflineOrders() {
+            if (!firebaseInitialized) return;
+            
+            const orders = JSON.parse(localStorage.getItem('rahi_orders') || '[]');
+            const pendingOrders = orders.filter(o => o._pendingSync);
+            
+            for (const order of pendingOrders) {
+                try {
+                    delete order._pendingSync;
+                    await database.ref(`rahi/orders/${order.orderId}`).set(order);
+                    showToast(`Order ${order.orderId} synced successfully!`, 'success');
+                } catch (error) {
+                    console.error('Sync failed:', error);
+                }
+            }
+        }
+        
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            updateConnectionStatus();
+            
+            // Auto-save form data
+            ['customerName', 'customerPhone', 'customerAddress'].forEach(id => {
+                document.getElementById(id).addEventListener('input', saveToLocalStorage);
+            });
+            
+            showToast('Welcome to RAHI! Start by adding items to your cart.', 'info');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+/* Raahi App Styles */
+
+:root {
+  /* Primary Colors */
+  --rahi-primary: #FF6B35;
+  --rahi-primary-dark: #E55A2B;
+  --rahi-primary-light: #FF8A5B;
+  
+  /* Secondary Colors */
+  --rahi-secondary: #2EC4B6;
+  --rahi-secondary-dark: #25A99D;
+  --rahi-secondary-light: #4DD4C7;
+  
+  /* Accent Colors */
+  --rahi-accent: #FFD93D;
+  --rahi-success: #28A745;
+  --rahi-warning: #FFC107;
+  --rahi-danger: #DC3545;
+  --rahi-info: #17A2B8;
+  
+  /* Neutral Colors */
+  --rahi-dark: #1A1A2E;
+  --rahi-darker: #16213E;
+  --rahi-gray-900: #2D2D3A;
+  --rahi-gray-800: #3D3D4A;
+  --rahi-gray-700: #4D4D5A;
+  --rahi-gray-600: #6D6D7A;
+  --rahi-gray-500: #8D8D9A;
+  --rahi-gray-400: #ADADBA;
+  --rahi-gray-300: #CDCDDA;
+  --rahi-gray-200: #E5E5EA;
+  --rahi-gray-100: #F5F5FA;
+  --rahi-light: #FFFFFF;
+  
+  /* Glass Effect */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+  
+  /* Z-index */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+  --z-tooltip: 500;
+}
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  background: linear-gradient(135deg, var(--rahi-dark) 0%, var(--rahi-darker) 100%);
+  color: var(--rahi-light);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* App Container */
+.app {
+  min-height: 100vh;
+  padding-bottom: 80px; /* Space for bottom navigation */
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--rahi-gray-900);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rahi-gray-700);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rahi-gray-600);
+}
+
+/* Glass Card */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Gradient Text */
+.gradient-text {
+  background: linear-gradient(135deg, var(--rahi-primary) 0%, var(--rahi-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Primary Button Gradient */
+.btn-primary-gradient {
+  background: linear-gradient(135deg, var(--rahi-primary) 0%, var(--rahi-primary-dark) 100%);
+  transition: all var(--transition-normal);
+}
+
+.btn-primary-gradient:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+}
+
+/* Shimmer Loading Effect */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--rahi-gray-800) 25%,
+    var(--rahi-gray-700) 50%,
+    var(--rahi-gray-800) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Pulse Animation */
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Slide Up Animation */
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Fade In Animation */
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Scale Animation */
+.scale-in {
+  animation: scaleIn 0.2s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Bottom Sheet */
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--rahi-dark);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  z-index: var(--z-modal);
+  animation: slideUp 0.3s ease-out;
+}
+
+.bottom-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: var(--z-modal);
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.status-badge-pending {
+  background: rgba(255, 193, 7, 0.2);
+  color: var(--rahi-warning);
+}
+
+.status-badge-confirmed {
+  background: rgba(23, 162, 184, 0.2);
+  color: var(--rahi-info);
+}
+
+.status-badge-preparing {
+  background: rgba(255, 107, 53, 0.2);
+  color: var(--rahi-primary);
+}
+
+.status-badge-on-the-way {
+  background: rgba(46, 196, 182, 0.2);
+  color: var(--rahi-secondary);
+}
+
+.status-badge-delivered {
+  background: rgba(40, 167, 69, 0.2);
+  color: var(--rahi-success);
+}
+
+.status-badge-cancelled {
+  background: rgba(220, 53, 69, 0.2);
+  color: var(--rahi-danger);
+}
+
+/* Payment Method Cards */
+.payment-card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--glass-bg);
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.payment-card:hover {
+  border-color: var(--rahi-primary);
+}
+
+.payment-card-selected {
+  border-color: var(--rahi-primary);
+  background: rgba(255, 107, 53, 0.1);
+}
+
+/* Order Tracking Steps */
+.tracking-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.tracking-step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rahi-gray-800);
+  border: 2px solid var(--rahi-gray-700);
+  transition: all var(--transition-normal);
+}
+
+.tracking-step-active .tracking-step-icon {
+  background: var(--rahi-primary);
+  border-color: var(--rahi-primary);
+  animation: pulse 2s infinite;
+}
+
+.tracking-step-completed .tracking-step-icon {
+  background: var(--rahi-success);
+  border-color: var(--rahi-success);
+}
+
+/* Chat Bubble */
+.chat-bubble {
+  max-width: 75%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-lg);
+  word-wrap: break-word;
+}
+
+.chat-bubble-sent {
+  background: var(--rahi-primary);
+  color: white;
+  border-bottom-right-radius: var(--radius-sm);
+  align-self: flex-end;
+}
+
+.chat-bubble-received {
+  background: var(--rahi-gray-800);
+  color: var(--rahi-light);
+  border-bottom-left-radius: var(--radius-sm);
+  align-self: flex-start;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  :root {
+    --spacing-lg: 1rem;
+    --spacing-xl: 1.5rem;
+  }
+  
+  .app {
+    padding-bottom: 70px;
+  }
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Touch feedback */
+@media (hover: none) {
+  .btn-primary-gradient:active {
+    transform: scale(0.98);
+  }
+}
